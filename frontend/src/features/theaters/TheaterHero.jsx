@@ -21,7 +21,7 @@ const TheaterHero = ({
       setError("");
 
       const res = await axios.get(
-        `http://https://movie-recommendation-system-pfp0.onrender.com/api/theaters/city?city=${city}`
+        `https://movie-recommendation-system-pfp0.onrender.com/api/theaters/city?city=${city}`
       );
 
       navigate("/theaters/results", {
