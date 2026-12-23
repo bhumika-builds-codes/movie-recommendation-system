@@ -21,7 +21,7 @@ const SearchBar = ({
       setError("");
 
       const res = await axios.get(
-        `https://movie-recommendation-system-pfp0.onrender.com/api/theaters/city?city=${city}`
+        `https://movira-backend-dyl2.onrender.com/api/theaters/city?city=${city}`
       );
 
       navigate("/theaters/results", {

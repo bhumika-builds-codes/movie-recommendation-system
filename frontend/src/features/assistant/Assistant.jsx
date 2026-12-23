@@ -231,7 +231,7 @@ const Assistant = ({ isOpen, onClose }) => {
       );
 
       const response = await fetch(
-        "https://movie-recommendation-system-pfp0.onrender.com/api/assistant",
+        "https://movira-backend-dyl2.onrender.com/api/assistant",
         {
           method: "POST",
 

@@ -10,7 +10,7 @@ const HeroBanner = () => {
 
   const fetchFeaturedMovie = async () => {
     try {
-      const res = await axios.get("https://movie-recommendation-system-pfp0.onrender.com/api/featured");
+      const res = await axios.get("https://movira-backend-dyl2.onrender.com/api/featured");
 
       if (res.data.success) {
         setMovie(res.data.movie);

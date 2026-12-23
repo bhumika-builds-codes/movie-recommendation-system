@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const BASE_URL = "https://movie-recommendation-system-pfp0.onrender.com/api/theaters";
+const BASE_URL = "https://movira-backend-dyl2.onrender.com/api/theaters";
 
 export const getNearbyTheaters = async (lat, lon) => {
   const response = await axios.get(`${BASE_URL}/nearby`, {
