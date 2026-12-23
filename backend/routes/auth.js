@@ -8,6 +8,9 @@ const Review = require("../models/Review");
 const router = express.Router();
 
 const tmdbApiKey = process.env.TMDB_API_KEY;
+const jwt = require("jsonwebtoken");
+
+const authMiddleware = require("../middleware/authMiddleware");
 
 // =====================================================
 // SIGNUP
@@ -139,10 +142,15 @@ router.post("/login", async (req, res) => {
           "Invalid email or password",
       });
     }
-
+    const token = jwt.sign(
+  { id: user._id },
+  process.env.JWT_SECRET,
+  { expiresIn: "7d" }
+);
     res.status(200).json({
       success: true,
       message: "Login successful",
+      token,
 
       user: {
         id: user._id,
@@ -169,9 +177,9 @@ router.post("/login", async (req, res) => {
 // GET USER PROFILE
 // =====================================================
 
-router.get("/profile/:id", async (req, res) => {
+router.get("/profile/:id", authMiddleware, async (req, res) => {
   try {
-    const user = await User.findById(req.params.id)
+    const user = await User.findById(req.user.id)
       .select("firstName lastName dob email");
 
     if (!user) {
@@ -209,7 +217,7 @@ router.get("/profile/:id", async (req, res) => {
 // UPDATE PROFILE
 // =====================================================
 
-router.put("/profile/:id", async (req, res) => {
+router.put("/profile/:id", authMiddleware, async (req, res) => {
   try {
     const {
       firstName,
@@ -220,7 +228,7 @@ router.put("/profile/:id", async (req, res) => {
 
     const user =
       await User.findByIdAndUpdate(
-        req.params.id,
+  req.user.id,
         {
           firstName,
           lastName,
@@ -275,18 +283,17 @@ router.put("/profile/:id", async (req, res) => {
 
 router.post(
   "/recently-viewed",
+  authMiddleware,
   async (req, res) => {
     try {
-      const {
-        userId,
-        movieId,
-      } = req.body;
+      const { movieId } = req.body;
+const userId = req.user.id;
 
       if (!userId || !movieId) {
         return res.status(400).json({
           success: false,
           message:
-            "userId and movieId are required",
+            "movieId is required",
         });
       }
 
@@ -341,7 +348,7 @@ router.post(
 // CHANGE PASSWORD
 // =====================================================
 
-router.put("/change-password/:id", async (req, res) => {
+router.put("/change-password/:id", authMiddleware, async (req, res) => {
   try {
     const { password } = req.body;
 
@@ -372,7 +379,7 @@ router.put("/change-password/:id", async (req, res) => {
     // FIND USER
     // ---------------------------------------------
 
-    const user = await User.findById(req.params.id);
+    const user = await User.findById(req.user.id);
 
     if (!user) {
       return res.status(404).json({
@@ -426,11 +433,12 @@ router.put("/change-password/:id", async (req, res) => {
 
 router.get(
   "/recently-viewed/:userId",
+  authMiddleware,
   async (req, res) => {
     try {
       const user =
         await User.findById(
-          req.params.userId
+          req.user.id
         ).select("recentlyViewed");
 
       if (!user) {
@@ -465,6 +473,7 @@ router.get(
 
 router.put(
   "/preferences/:id",
+  authMiddleware,
   async (req, res) => {
     try {
       const {
@@ -485,7 +494,7 @@ router.put(
 
       const user =
         await User.findByIdAndUpdate(
-          req.params.id,
+          req.user.id,
           {
             preferences: {
               genres: Array.isArray(genres)
@@ -550,11 +559,12 @@ router.put(
 
 router.get(
   "/preferences/:id",
+  authMiddleware,
   async (req, res) => {
     try {
       const user =
         await User.findById(
-          req.params.id
+          req.user.id
         ).select("preferences");
 
       if (!user) {
@@ -615,9 +625,10 @@ router.get(
 
 router.get(
   "/recommendations/:userId",
+  authMiddleware,
   async (req, res) => {
     try {
-      const { userId } = req.params;
+      const userId = req.user.id;
 
       // =================================================
       // GET USER

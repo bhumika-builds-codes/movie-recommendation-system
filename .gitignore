@@ -1,4 +1,13 @@
-backend/node_modules
-frontend/node_modules
+# Backend
+backend/node_modules/
 backend/.env
-frontend/dist
+
+# Frontend
+frontend/node_modules/
+frontend/.env
+frontend/dist/
+
+# General environment files
+.env
+.env.*
+!.env.example

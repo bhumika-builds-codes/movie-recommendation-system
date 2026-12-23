@@ -1,7 +1,5 @@
-import api from "./api";
-import axios from "axios";
 
-const API = "https://movira-backend-dyl2.onrender.com/api";
+import api from "./api";
 
 export const searchMovies = async (query) => {
   const response = await api.get(`/search?query=${query}`);
@@ -12,17 +10,18 @@ export const getMovieDetails = async (id, type = "movie") => {
   const response = await api.get(`/movie/${id}?type=${type}`);
   return response.data;
 };
+
 export const getTopRatedMovies = async () => {
   const response = await api.get("/top-rated");
   return response.data;
 };
 
 export const getTrendingMovies = async () => {
-  const response = await axios.get(`${API}/trending`);
+  const response = await api.get("/trending");
   return response.data;
 };
 
 export const getComingSoonMovies = async () => {
-  const response = await axios.get(`${API}/coming-soon`);
+  const response = await api.get("/coming-soon");
   return response.data;
 };

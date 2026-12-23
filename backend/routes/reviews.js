@@ -1,5 +1,7 @@
+
 const express = require("express");
 const Review = require("../models/Review");
+const authMiddleware = require("../middleware/authMiddleware");
 
 const router = express.Router();
 
@@ -8,14 +10,15 @@ const router = express.Router();
 // ADD REVIEW
 // =========================
 
-router.post("/", async (req, res) => {
+router.post("/", authMiddleware, async (req, res) => {
   try {
-    const { userId, movieId, rating, comment } = req.body;
+    const userId = req.user.id;
+    const { movieId, rating, comment } = req.body;
 
-    if (!userId || !movieId || !rating || !comment) {
+    if (!movieId || !rating || !comment) {
       return res.status(400).json({
         success: false,
-        message: "userId, movieId, rating and comment are required",
+        message: "movieId, rating and comment are required",
       });
     }
 
@@ -59,15 +62,16 @@ router.post("/", async (req, res) => {
 // UPDATE REVIEW
 // =========================
 
-router.put("/:reviewId", async (req, res) => {
+router.put("/:reviewId", authMiddleware, async (req, res) => {
   try {
     const { reviewId } = req.params;
-    const { userId, rating, comment } = req.body;
+    const userId = req.user.id;
+    const { rating, comment } = req.body;
 
-    if (!userId || !rating || !comment) {
+    if (!rating || !comment) {
       return res.status(400).json({
         success: false,
-        message: "userId, rating and comment are required",
+        message: "rating and comment are required",
       });
     }
 
@@ -109,17 +113,10 @@ router.put("/:reviewId", async (req, res) => {
 // DELETE REVIEW
 // =========================
 
-router.delete("/:reviewId", async (req, res) => {
+router.delete("/:reviewId", authMiddleware, async (req, res) => {
   try {
     const { reviewId } = req.params;
-    const { userId } = req.body;
-
-    if (!userId) {
-      return res.status(400).json({
-        success: false,
-        message: "userId is required",
-      });
-    }
+    const userId = req.user.id;
 
     const deletedReview = await Review.findOneAndDelete({
       _id: reviewId,
@@ -154,9 +151,9 @@ router.delete("/:reviewId", async (req, res) => {
 // IMPORTANT: KEEP BEFORE /:movieId
 // =========================
 
-router.get("/user/:userId", async (req, res) => {
+router.get("/user/:userId", authMiddleware, async (req, res) => {
   try {
-    const { userId } = req.params;
+    const userId = req.user.id;
 
     const reviews = await Review.find({
       user: userId,
@@ -170,10 +167,7 @@ router.get("/user/:userId", async (req, res) => {
     });
 
   } catch (error) {
-    console.error(
-      "Get User Reviews Error:",
-      error.message
-    );
+    console.error("Get User Reviews Error:", error.message);
 
     res.status(500).json({
       success: false,
@@ -187,10 +181,10 @@ router.get("/user/:userId", async (req, res) => {
 // GET REVIEWS FOR A MOVIE
 // =========================
 
-router.get("/:movieId", async (req, res) => {
+router.get("/:movieId", authMiddleware, async (req, res) => {
   try {
     const { movieId } = req.params;
-    const { userId } = req.query;
+    const userId = req.user.id;
 
     const reviews = await Review.find({
       movieId: movieId,
@@ -200,26 +194,24 @@ router.get("/:movieId", async (req, res) => {
 
 
     // Current user's review first
-    if (userId) {
-      reviews.sort((a, b) => {
+    reviews.sort((a, b) => {
 
-        const aIsCurrentUser =
-          String(a.user?._id) === String(userId);
+      const aIsCurrentUser =
+        String(a.user?._id) === String(userId);
 
-        const bIsCurrentUser =
-          String(b.user?._id) === String(userId);
+      const bIsCurrentUser =
+        String(b.user?._id) === String(userId);
 
-        if (aIsCurrentUser && !bIsCurrentUser) {
-          return -1;
-        }
+      if (aIsCurrentUser && !bIsCurrentUser) {
+        return -1;
+      }
 
-        if (!aIsCurrentUser && bIsCurrentUser) {
-          return 1;
-        }
+      if (!aIsCurrentUser && bIsCurrentUser) {
+        return 1;
+      }
 
-        return 0;
-      });
-    }
+      return 0;
+    });
 
 
     res.status(200).json({
@@ -228,10 +220,7 @@ router.get("/:movieId", async (req, res) => {
     });
 
   } catch (error) {
-    console.error(
-      "Get Reviews Error:",
-      error.message
-    );
+    console.error("Get Reviews Error:", error.message);
 
     res.status(500).json({
       success: false,

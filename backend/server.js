@@ -463,17 +463,21 @@ app.get("/api/trending", async (req, res) => {
       success: true,
       movies,
     });
-  } catch (error) {
-    console.log(
-      "Trending Error:",
-      error.response?.data || error.message
-    );
 
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
+} catch (error) {
+  console.error("========== TRENDING ERROR ==========");
+  console.error("Message:", error.message);
+  console.error("Code:", error.code);
+  console.error("Status:", error.response?.status);
+  console.error("Data:", error.response?.data);
+  console.error("====================================");
+
+  res.status(500).json({
+    success: false,
+    message: error.message,
+  });
+}
+
 });
 app.get("/api/coming-soon", async (req, res) => {
   try {

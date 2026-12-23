@@ -1,17 +1,20 @@
+
 const express = require("express");
 const Wishlist = require("../models/Wishlist");
+const authMiddleware = require("../middleware/authMiddleware");
 
 const router = express.Router();
 
 // Add movie to wishlist
-router.post("/add", async (req, res) => {
+router.post("/add", authMiddleware, async (req, res) => {
   try {
-    const { userId, movieId } = req.body;
+    const userId = req.user.id;
+    const { movieId } = req.body;
 
-    if (!userId || !movieId) {
+    if (!movieId) {
       return res.status(400).json({
         success: false,
-        message: "userId and movieId are required",
+        message: "movieId is required",
       });
     }
 
@@ -50,9 +53,9 @@ router.post("/add", async (req, res) => {
 
 
 // Get user's wishlist
-router.get("/:userId", async (req, res) => {
+router.get("/:userId", authMiddleware, async (req, res) => {
   try {
-    const { userId } = req.params;
+    const userId = req.user.id;
 
     const wishlist = await Wishlist.find({
       user: userId,
@@ -73,10 +76,12 @@ router.get("/:userId", async (req, res) => {
   }
 });
 
+
 // Remove movie from wishlist
-router.delete("/:userId/:movieId", async (req, res) => {
+router.delete("/:userId/:movieId", authMiddleware, async (req, res) => {
   try {
-    const { userId, movieId } = req.params;
+    const userId = req.user.id;
+    const { movieId } = req.params;
 
     const deletedMovie = await Wishlist.findOneAndDelete({
       user: userId,
@@ -105,25 +110,25 @@ router.delete("/:userId/:movieId", async (req, res) => {
   }
 });
 
-// Toggle movie in wishlist
-router.post("/toggle", async (req, res) => {
-  try {
-    const { userId, movieId } = req.body;
 
-    if (!userId || !movieId) {
+// Toggle movie in wishlist
+router.post("/toggle", authMiddleware, async (req, res) => {
+  try {
+    const userId = req.user.id;
+    const { movieId } = req.body;
+
+    if (!movieId) {
       return res.status(400).json({
         success: false,
-        message: "userId and movieId are required",
+        message: "movieId is required",
       });
     }
 
-    // Check if movie already exists
     const existingMovie = await Wishlist.findOne({
       user: userId,
       movieId: movieId,
     });
 
-    // Already exists → remove
     if (existingMovie) {
       await Wishlist.findOneAndDelete({
         user: userId,
@@ -137,7 +142,6 @@ router.post("/toggle", async (req, res) => {
       });
     }
 
-    // Doesn't exist → add
     const wishlist = await Wishlist.create({
       user: userId,
       movieId: movieId,

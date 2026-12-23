@@ -1,5 +1,7 @@
+
 const express = require("express");
 const User = require("../models/User");
+const authMiddleware = require("../middleware/authMiddleware");
 
 const router = express.Router();
 
@@ -7,9 +9,9 @@ const router = express.Router();
 // GET USER PREFERENCES
 // =========================
 
-router.get("/:userId", async (req, res) => {
+router.get("/:userId", authMiddleware, async (req, res) => {
   try {
-    const { userId } = req.params;
+    const userId = req.user.id;
 
     const user = await User.findById(userId).select("preferences");
 
@@ -39,9 +41,9 @@ router.get("/:userId", async (req, res) => {
 // SAVE / UPDATE PREFERENCES
 // =========================
 
-router.put("/:userId", async (req, res) => {
+router.put("/:userId", authMiddleware, async (req, res) => {
   try {
-    const { userId } = req.params;
+    const userId = req.user.id;
 
     const {
       genres,
